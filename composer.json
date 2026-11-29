@@ -3,11 +3,33 @@
     "description": "Configurable Magento 2 review requests, customer feedback, product review emails and historical-order campaigns.",
     "type": "magento2-module",
     "license": "MIT",
+    "homepage": "https://www.williamjameswright.co.uk/magento-modules/review-automation",
+    "authors": [
+        {
+            "name": "William James Wright",
+            "homepage": "https://www.williamjameswright.co.uk",
+            "role": "Developer"
+        },
+        {
+            "name": "Review Automation contributors",
+            "role": "Contributor"
+        }
+    ],
+    "support": {
+        "source": "https://github.com/will-wright1/magento-reviews-app",
+        "issues": "https://github.com/will-wright1/magento-reviews-app/issues",
+        "docs": "https://github.com/will-wright1/magento-reviews-app/blob/main/README.md"
+    },
     "keywords": [
         "magento2",
         "reviews",
         "review-automation",
-        "customer-feedback"
+        "customer-feedback",
+        "adobe-commerce",
+        "google-reviews",
+        "trustpilot",
+        "product-reviews",
+        "post-purchase"
     ],
     "require": {
         "php": "^8.1",

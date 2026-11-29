@@ -1,28 +1,42 @@
-# GitHub Desktop and Packagist
+# Publishing with GitHub Desktop and Packagist
 
-## Publish the repository
+Repository: <https://github.com/will-wright1/magento-reviews-app>
+Package: <https://packagist.org/packages/review-automation/magento2-reviews>
 
-1. Open GitHub Desktop and choose **File → Add Local Repository**.
-2. Select this existing `magento reviews app` directory. It already contains its own Git repository; do not create a nested repository.
-3. Review the initial commit, then select **Publish repository**. Suggested GitHub repository name: `magento2-reviews`.
-4. Use a public repository for public Packagist distribution. No GitHub remote, account or URL is assumed by the code.
+Both already exist. Preserve the package name, `ReviewAutomation_Reviews` module ID, MIT licence and contributor notices. Do not create a second Packagist submission or add a manifest `version` field.
 
-Do not upload `auth.json`, `.env` files, database dumps, Magento order data or customer exports. The package does not need these files.
+## Before publishing
 
-## Before tagging a release
+1. Confirm the website checkout and production baseline. Other local module preparations may contain unrelated changes; do not deploy them implicitly. Assemble only the reviewed website changes on the verified production baseline if releasing separately.
+2. Deploy/verify the product destination and shared registration/support form before any package metadata points to a newly created page. Until then the package homepage uses the existing Magento catalogue. Keep its published version/date unchanged until Packagist resolves the release.
+3. Run `composer validate --strict`, `python3 tools/check.py` and `php tests/run.php`. Complete the relevant Magento staging checks in `TESTING.md` and record exact platform/PHP/database/theme/transport versions. Mocked transport tests are not delivery or inbox confirmation.
+4. Review licence, contributor credits, manifest, changelog, compatibility and migration notes. Keep credentials, private configuration, store identifiers and customer data out of commits and screenshots.
+5. In GitHub Desktop, add/open the existing module repository; do not nest another repository. Review and commit only the scoped changes, then push the reviewed branch and merge through the normal workflow. Keep GitHub About aligned with the verified product page.
 
-- Confirm that `review-automation/magento2-reviews` is the package name you want and that your Packagist account can publish under that vendor namespace. Change it consistently in `composer.json` and documentation if necessary.
-- Set optional `homepage` and `support` Composer metadata to the actual published repository URL.
-- Wait for GitHub Actions to pass and complete the Magento staging checks in `TESTING.md`.
-- Keep the Composer manifest free of a hardcoded `version` field. Composer derives versions from Git tags.
-- Review `LICENSE`, update the changelog and commit all release changes.
+## Publish a beta
 
-## Release and submit
+Create a GitHub release targeting the tested commit with the next version tag and mark beta releases as **pre-release**. The examples below verify `0.1.0-beta.1`. Do not move an existing tag. After GitHub/Packagist integration has indexed it, verify:
 
-After staging acceptance, create a GitHub Release using a new semantic version tag, for example `v0.1.0`, targeting the accepted commit on `main`. For an evaluation release, use a prerelease tag such as `v0.1.0-beta.1` and mark it as a prerelease. Never move an existing published version tag to another commit.
+```sh
+composer show --all review-automation/magento2-reviews 0.1.0-beta.1
+```
 
-Log into Packagist, choose **Submit**, and enter the actual public GitHub repository URL. Enable the GitHub integration/webhook so future tags are discovered automatically. Verify the published package name and version, then test the documented Composer installation in a separate clean Magento project.
+Check its exact source reference, MIT licence and homepage, then use a clean supported Magento project with its normal Adobe repository credentials:
 
-Public Packagist publishes package metadata and references the public source repository. No Packagist credentials belong in this repository or its CI workflow.
+```sh
+composer require 'review-automation/magento2-reviews:0.1.0-beta.1'
+bin/magento module:enable ReviewAutomation_Reviews
+bin/magento setup:upgrade
+bin/magento setup:di:compile
+bin/magento cache:flush
+```
 
-Authoritative references: [Packagist publishing](https://packagist.org/about), [Composer package schema](https://getcomposer.org/doc/04-schema.md), [Adobe component naming and Composer metadata](https://developer.adobe.com/commerce/php/development/build/component-name/).
+Deploy the actual frontend/admin themes and locales, retaining matching preprocessed templates. Confirm fresh installation remains disabled and upgrade retains settings, opt-outs and legacy links. No additional module repository is needed; standard Magento Composer authentication/plugin setup still applies. For an installation already on the proposed beta series, use `composer require 'review-automation/magento2-reviews:^0.1@beta'` when deliberately allowing future beta updates. Do not document this as available before indexing.
+
+Only after exact-version resolution succeeds, update the website catalogue/detail page and README with the published version and release date. Verify live catalogue, detail, installation, registration, support and legacy single-module links. If the homepage moves from the fallback to the detail page after a release, publish that metadata in a subsequent version rather than rewriting a tag.
+
+Packagist credentials belong in account configuration, never source or CI. Verify automatic updates in Packagist settings when authorised to release; check public indexing and update the package through its existing Packagist listing if needed.
+
+Launch posts stay drafts until separately published by the owner.
+
+References: [Packagist publishing](https://packagist.org/about), [Composer schema](https://getcomposer.org/doc/04-schema.md), [Adobe component naming](https://developer.adobe.com/commerce/php/development/build/component-name).

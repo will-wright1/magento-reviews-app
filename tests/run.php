@@ -26,6 +26,13 @@ class Scope implements ScopeConfigInterface {
     public function set(string $path, $value): void { $this->values['reviewautomation_review_automation/' . $path] = $value; }
 }
 $tests = 0;
+$registration = 'https://www.williamjameswright.co.uk/magento-modules?module=review-automation';
+eq($registration . '%40dev-main#register-modules', \ReviewAutomation\Reviews\Model\SupportLinks::forVersion('dev-main'), 'registration uses recognised slug and installed version');
+eq($registration . '%400.1.0-beta.1&purpose=support#register-modules', \ReviewAutomation\Reviews\Model\SupportLinks::forVersion('0.1.0-beta.1', true), 'support uses shared form purpose');
+foreach ([null, '', 'dev-main&email=private@example.com', "bad\nversion", 'https://store.example/admin'] as $version) {
+    eq($registration . '#register-modules', \ReviewAutomation\Reviews\Model\SupportLinks::forVersion($version), 'unavailable or unsafe version is omitted');
+}
+eq($registration . '#register-modules', (new \ReviewAutomation\Reviews\Model\SupportLinks())->getRegistrationUrl(), 'non-Composer installations retain direct registration');
 $scope = new Scope(); $config = new Config($scope);
 eq(false, $config->isEnabled(), 'fresh config cannot send');
 eq([], $config->getAllowedStoreIds(), 'empty stores block all');

@@ -1,7 +1,11 @@
 # Magento 2 Review Automation
 
+**Built by [William James Wright](https://www.williamjameswright.co.uk).**
+
 A standalone Magento 2 extension for post-purchase feedback, Google and Trustpilot review invitations, product review requests and historical-order campaigns.
 
+- [Product page](https://www.williamjameswright.co.uk/magento-modules/review-automation) · [Packagist](https://packagist.org/packages/review-automation/magento2-reviews) · [Source](https://github.com/will-wright1/magento-reviews-app) · [Public issues](https://github.com/will-wright1/magento-reviews-app/issues)
+- Release: **0.1.0-beta.1**, a beta for staging evaluation. The `dev-main` branch is available for development.
 - Composer package: `review-automation/magento2-reviews`
 - Magento module: `ReviewAutomation_Reviews`
 - PHP: 8.1 or later in the PHP 8 series; use the PHP version supported by your Magento installation.
@@ -28,19 +32,34 @@ Sending is **disabled by default**. An empty allowed-store list also blocks send
 
 ## Installation
 
-After publishing a tagged release on Packagist, run from the Magento root:
+Install the beta from public Packagist. No additional repository configuration is needed in an existing Magento Composer project: keep its normal Adobe repository credentials and Magento installer plugin. This is a module, not a standalone Magento installation.
+
+Back up the database and test in staging first. From the Magento root:
 
 ```sh
-composer require review-automation/magento2-reviews:^0.1
+composer require 'review-automation/magento2-reviews:0.1.0-beta.1'
 bin/magento module:enable ReviewAutomation_Reviews
 bin/magento setup:upgrade
 bin/magento setup:di:compile
 bin/magento cache:flush
 ```
 
-Deploy static content using your normal production deployment process. Magento cron must be installed and running. Use your existing Magento email transport; no particular SMTP extension is required.
+Commit the Magento project's lockfile for reproducible deployments. Existing installations can keep their `dev-main` constraint to follow development.
 
-For a local staging installation before publication:
+Deploy static content using your normal production deployment process, for example `bin/magento setup:static-content:deploy -f --theme Vendor/theme en_GB` with your actual themes/locales. Preserve matching preprocessed PHP templates when your deployment uses HTML minification. Magento cron must be installed and running. Use your existing Magento email transport; no particular SMTP extension is required.
+
+To move an existing `dev-main` installation to this beta, or upgrade to this beta from a previous version, review the changelog and run in staging:
+
+```sh
+composer require 'review-automation/magento2-reviews:0.1.0-beta.1'
+bin/magento setup:upgrade
+bin/magento setup:di:compile
+bin/magento cache:flush
+```
+
+To update while staying on `dev-main`, use `composer update review-automation/magento2-reviews --with-dependencies` and the same Magento steps. Review all lockfile changes, deploy static content and matching preprocessed templates, then complete the acceptance checks before production. Saved copies in Marketing → Email Templates need their own updates; package updates do not replace them.
+
+For a local development checkout instead of Packagist:
 
 ```sh
 composer config repositories.review-automation path '/absolute/path/to/magento reviews app'
@@ -48,6 +67,12 @@ composer require 'review-automation/magento2-reviews:@dev'
 ```
 
 Then enable the module and run the Magento commands above. Do not install a second copy under `app/code` when Composer already provides the module.
+
+## Compatibility
+
+Dependency constraints target Magento 2.4 / Adobe Commerce components and PHP `^8.1` (PHP 8 only), with Symfony Console 5.4, 6.4 or 7.x. Use the PHP version supported by your Magento release. These ranges describe dependency eligibility, not a tested Magento support matrix.
+
+The isolated CI matrix covers PHP 8.1–8.5. See [Testing](docs/TESTING.md) for runtime verification of this beta and acceptance scenarios for your store. Adobe Commerce-specific behaviour and other themes require staging verification.
 
 ## Configuration
 
@@ -86,6 +111,16 @@ Default customer emails include a responsive layout, a light logo area and dark-
 
 Email GET links do not record satisfaction or unsubscribe customers. Those actions require a form POST and form key. Public-platform redirects record a visit, which may include automated scanner visits; this is **not proof of a published review**. There is no Google or Trustpilot review-import API integration.
 
+## Registration and support
+
+Public downloads, installation and normal use do not require registration. **Direct setup and compatibility support requires registration.** Register with your first support request, or use the email you previously registered with. Email is required, store URL is optional, and a description is required for a support request. Public issue reporting remains available without registration; omit private store/customer details from public issues.
+
+If Confirm Delete Actions **1.3.0 or later** is installed and enabled, open **Stores → Configuration → William James Wright → Module Registration** at Default Config scope. It supplies the shared Admin screen and recognises this module by `ReviewAutomation_Reviews`, package `review-automation/magento2-reviews` and website slug `review-automation`, even when the reviews module is disabled. Enablement and registration are separate.
+
+Without that shared screen, use the registration links under this module's configuration at Default Config or go directly to [Register modules](https://www.williamjameswright.co.uk/magento-modules?module=review-automation#register-modules) or [Request direct support](https://www.williamjameswright.co.uk/magento-modules?module=review-automation&purpose=support#register-modules). Select several installed modules in the shared form when relevant. The website also preserves single-module `?version=...#register-module` links on existing detail pages.
+
+Links prefill only a recognised module and its version when available. No automatic registration, background request or activation check runs in Magento. The form sends your email, optional store URL and support description only when you submit it. Registration/support is handled through the existing website email flow; there is no customer portal, automatic update delivery or promised response time. Install updates through Composer after reviewing releases. The form explains release/compatibility email contact and how to stop it.
+
 ## Existing installations
 
 Do not replace the client-specific modules by renaming their folders. Preserve opt-outs and already-sent links using the explicit migration procedure in [Migration](docs/MIGRATION.md). Migration is never run automatically by `setup:upgrade`.
@@ -100,9 +135,9 @@ php tests/run.php
 
 These checks run without Magento dependencies and cover package wiring, isolated logic and 20 fully rendered email variants using the real row renderers. Email checks verify table structure, link containment, escaping and logo sizing. Landing checks render 14 page states and verify preview isolation, a single heading and retained POST/CSRF controls. GitHub Actions runs them on PHP 8.1–8.5. They do not substitute for Magento schema installation, dependency compilation, browser checks or a real email transport test.
 
-Use [Testing](docs/TESTING.md) for the staging acceptance procedure and `tools/magento-smoke.php` for read-only runtime construction checks. This workspace has no installed Magento runtime or database; end-to-end Magento acceptance has not been executed here.
+Use [Testing](docs/TESTING.md) for the staging acceptance procedure and `tools/magento-smoke.php` for read-only runtime construction checks.
 
-See [Publishing](docs/PUBLISHING.md) for GitHub Desktop and Packagist release steps, and [Changelog](CHANGELOG.md) for the initial extraction.
+See [Publishing](docs/PUBLISHING.md) for GitHub Desktop and Packagist release steps and [Changelog](CHANGELOG.md) for changes. Original Review Automation contributors retain their credits and MIT copyright notice; the shared package originated in the Vanimal and 4x4AT implementations.
 
 ## Operational limits
 

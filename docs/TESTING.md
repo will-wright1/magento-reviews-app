@@ -35,3 +35,18 @@ The smoke script constructs services, controllers and blocks and checks table pr
 13. Verify upgrade and disable/re-enable on the exact target Magento version and theme, including mobile feedback forms, admin grids, mail transport and static-content deployment.
 
 Record the Magento version, PHP version, theme, database version, mail transport and results in the release notes. A passing isolated suite alone is not production acceptance.
+
+## Registration/support acceptance for 0.1.0-beta.1
+
+- With Confirm Delete Actions 1.3.0+ enabled, open its shared Module Registration screen at Default Config. Confirm Review Automation is listed with its Composer version. Disable only Review Automation in a disposable store and confirm it remains listed; the registry uses FullModuleList. Do not create a duplicate registration screen in this module.
+- Without Confirm Delete Actions, open Review Automation configuration at Default Config. Registration and support links must open the existing shared website form with `module=review-automation@VERSION`, or just the slug if a version is unavailable, and `purpose=support` only for support. Links contain no store URL, Admin path, token, email or customer data.
+- Follow a multi-module link to the shared form and a legacy detail `?version=...#register-module` link. Confirm only recognised slugs/valid versions prefill, support description is required, email is required and store URL can stay blank. A previous registration uses the same email; no account login is provided.
+- Confirm installation and normal use work with no registration. Merely opening configuration must make no outbound registration request.
+- The website's injected-transport API tests verify payload validation and email construction without sending. The beta smoke checks use no live mail transport. If one is later agreed, use one clearly labelled message and record API acceptance, provider delivery and recipient inbox confirmation separately.
+
+
+## 0.1.0-beta.1 verification
+
+The release was checked on a disposable Magento Open Source 2.4.9 instance with PHP 8.5.9, MariaDB 11.8.9, OpenSearch 3.2.0 and the Luma theme (`en_GB`). The published development source installed with sending disabled. Upgrading to the beta source preserved the sample opt-out and store allowlist. Schema status, DI compilation, frontend static deployment and runtime construction passed. The Magento configuration renderer produced registration and support links, and the shared registry included the reviews module while disabled.
+
+The isolated suite covers email rendering, launch guards and test-preview separation. The checks did not exercise SMTP delivery or the complete customer campaign in Magento. Use the acceptance scenarios above before enabling customer sending in a store.
